@@ -1,0 +1,258 @@
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #121213;
+    color: #fff;
+    margin: 0;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+}
+
+#game-board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-gap: 5px;
+    margin-bottom: 20px;
+}
+
+.tile {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #3a3a3c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #fff;
+    background-color: #121213;
+}
+
+.tile.correct {
+    background-color: #538d4e;
+    border-color: #538d4e;
+}
+
+.tile.present {
+    background-color: #b59f3b;
+    border-color: #b59f3b;
+}
+
+.tile.absent {
+    background-color: #3a3a3c;
+    border-color: #3a3a3c;
+}
+
+#message-container {
+    font-size: 1.2rem;
+    height: 30px;
+}
+
+.back-link {
+    background-color: #3a3a3c;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    
+    transition: background-color 0.2s ease-in-out;
+}
+
+.back-link:hover {
+    background-color: #5a5a5c;
+}
+
+/* --- Spelling Bee: Contenedor y diseño del panal --- */
+.hive {
+    position: relative; /* CRÍTICO: Permite posicionar los hexágonos dentro. */
+    width: 260px;
+    height: 280px;
+    margin: 40px auto 30px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- Estilos para CADA hexágono --- */
+.hexagon {
+    /* LA CLAVE ESTÁ AQUÍ: posicionamiento absoluto */
+    position: absolute; 
+    width: 100px;
+    height: 115.47px; /* Proporción correcta para la forma */
+    background-color: #e0e0e0;
+    color: #121212;
+    font-size: 1.8rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    /* La forma del hexágono */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+.hexagon:active {
+    transform: scale(0.95);
+}
+.hexagon:hover {
+    background-color: #cacaca;
+}
+
+/* --- Posicionamiento específico de CADA hexágono --- */
+/* Estas reglas son las que construyen el panal. Si faltan, todo se rompe. */
+.hexagon.center {
+    background-color: #f7da21;
+    z-index: 2; /* Asegura que el centro esté visible */
+    /* El hexágono central no necesita 'top' o 'left', se centra por defecto */
+}
+.hexagon.center:hover {
+    background-color: #e0c81a;
+}
+
+/* Posicionamiento de los 6 hexágonos exteriores */
+/* JS crea el centro (1), y luego los otros (del 2 al 7) */
+.hive .hexagon:nth-child(2) { transform: translate(0, -85px); }      /* Arriba */
+.hive .hexagon:nth-child(3) { transform: translate(75px, -42.5px); }  /* Arriba-derecha */
+.hive .hexagon:nth-child(4) { transform: translate(75px, 42.5px); }   /* Abajo-derecha */
+.hive .hexagon:nth-child(5) { transform: translate(0, 85px); }       /* Abajo */
+.hive .hexagon:nth-child(6) { transform: translate(-75px, 42.5px); }  /* Abajo-izquierda */
+.hive .hexagon:nth-child(7) { transform: translate(-75px, -42.5px); } /* Arriba-izquierda */
+
+
+/* --- Estilos para el input de la palabra actual --- */
+#current-word-display {
+    min-height: 40px;
+    width: 80%;
+    max-width: 300px;
+    margin: 10px auto;
+    background-color: #282828;
+    color: #f0f0f0;
+    font-size: 1.5rem;
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #555;
+    word-break: break-all;
+}
+
+/* --- Estilos para los botones de acción --- */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.action-buttons button {
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 25px;
+    border: none;
+    background-color: #3a3a3c;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    flex-grow: 1;
+    max-width: 100px;
+}
+.action-buttons button:hover {
+    background-color: #5a5a5c;
+}
+
+#submit-word {
+    background-color: #f7da21;
+    color: #121212;
+}
+#submit-word:hover {
+    background-color: #e0c81a;
+}
+
+/* --- Estilos para el juego Strands --- */
+.strands-info {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.theme-box {
+    background-color: #cce7f5;
+    color: #121212;
+    padding: 10px;
+    border-radius: 8px;
+    display: inline-block;
+}
+.theme-title {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+#theme-clue {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 5px 0 0 0;
+}
+#progress-counter {
+    margin-top: 15px;
+}
+
+#strands-grid {
+    display: grid;
+    /* Las columnas se definirán con JS para que sea flexible */
+    gap: 5px;
+    margin-bottom: 20px;
+    user-select: none; /* Evita seleccionar el texto */
+}
+
+.letter-cell {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border: 1px solid #3a3a3c;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+/* Estado de la letra al ser seleccionada */
+.letter-cell.selected {
+    background-color: #5a5a5c;
+    color: #ffffff;
+}
+
+/* Estado de la letra cuando es parte de una palabra encontrada */
+.letter-cell.found {
+    background-color: #3498db; /* Azul */
+    color: #ffffff;
+    border-color: #3498db;
+}
+
+/* Estado de la letra cuando se usa una pista */
+.letter-cell.hint {
+    background-color: #f1c40f; /* Amarillo */
+    color: #121212;
+}
+
+#current-word-display {
+    min-height: 30px;
+    font-size: 1.5rem;
+    text-align: center;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}

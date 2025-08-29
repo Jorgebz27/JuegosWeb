@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strands</title>
+    <link rel="stylesheet" href="css/game-styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Strands</h1>
+            <a href="index.html" class="back-link">← Back to Menu</a>
+        </header>
+
+        <div class="strands-info">
+            <div class="theme-box">
+                <span class="theme-title">TODAY'S THEME</span>
+                <p id="theme-clue">Loading...</p>
+            </div>
+            <p id="progress-counter"><b>0</b> of <b>0</b> theme words found.</p>
+        </div>
+
+        <div id="current-word-display"></div>
+        <div id="strands-grid"></div>
+
+        <div class="action-buttons">
+            <button id="clear-button">Clear</button>
+            <button id="submit-button">Submit</button>
+            <button id="hint-button">Hint</button>
+        </div>
+        <div id="win-message"></div>
+
+    </div>
+    <script src="js/strands.js"></script>
+</body>
+</html>
