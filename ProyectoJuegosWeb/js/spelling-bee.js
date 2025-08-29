@@ -1,104 +1,151 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const grid = document.getElementById('tiles-grid');
-    const message = document.getElementById('tiles-message');
 
-    // 1. ESTRUCTURA DE DATOS: Objetos con propiedades
-    // Definimos un set de fichas, asegurándonos de que haya pares para cada atributo.
-    const tileData = [
-        // Pares por textura: 'solid'
-        { id: 1,  shape: 'circle',   texture: 'solid',   color: '#e74c3c' },
-        { id: 2,  shape: 'square',   texture: 'solid',   color: '#2ecc71' },
-        // Pares por textura: 'striped'
-        { id: 3,  shape: 'square',   texture: 'striped', color: '#3498db' },
-        { id: 4,  shape: 'triangle', texture: 'striped', color: '#f1c40f' },
-        // Pares por forma: 'circle'
-        { id: 5,  shape: 'circle',   texture: 'dotted',  color: '#9b59b6' },
-        { id: 6,  shape: 'circle',   texture: 'striped', color: '#1abc9c' },
-        // Pares por forma: 'square'
-        { id: 7,  shape: 'square',   texture: 'dotted',  color: '#e67e22' },
-        { id: 8,  shape: 'square',   texture: 'solid',   color: '#34495e' },
+    // 1. CREAR UNA LISTA DE PUZZLES PREDEFINIDOS
+    const puzzles = [
+        {
+            centerLetter: 'N',
+            outerLetters: ['I', 'G', 'H', 'T', 'A', 'L'],
+            wordList: ["NIGHT", "LIGHT", "THING", "HINT", "GAIN", "GIANT", "TAIL", "NAIL", "HIGH", "NINTH", "HATING", "NAILING", "LINT", "THAN"]
+        },
+        {
+            centerLetter: 'R',
+            outerLetters: ['A', 'C', 'E', 'L', 'P', 'T'],
+            wordList: ["CARPET", "ACCEPT", "TRACE", "PALATE", "PECTORAL", "CARE", "CART", "PART", "RATE", "RACE", "REACT", "TEAR"]
+        },
+        {
+            centerLetter: 'I',
+            outerLetters: ['D', 'L', 'M', 'N', 'A', 'W'],
+            wordList: ["WILD", "MAIN", "LAND", "MIND", "NAIL", "WIND", "MIDLAND", "MAINLAND", "INLAID", "MAIL", "DIAL"]
+        }
     ];
 
-    // Para este demo, duplicamos los datos para tener una cuadrícula de 4x4
-    let tiles = [...tileData, ...tileData.map(t => ({...t, id: t.id + 100}))];
+    // 2. SELECCIONAR UN PUZZLE ALEATORIO AL CARGAR LA PÁGINA
+    const randomPuzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
 
-    // 2. REGLA DEL JUEGO: Por cuál atributo se deben emparejar.
-    // Puedes cambiar 'texture' por 'shape' para otra partida.
-    const currentRule = 'texture'; 
-    message.textContent = `Find pairs with the same ${currentRule}`;
+    // 3. USAR LAS VARIABLES DEL PUZZLE SELECCIONADO
+    const centerLetter = randomPuzzle.centerLetter;
+    let outerLetters = randomPuzzle.outerLetters;
+    const validWords = randomPuzzle.wordList;
+    const allLetters = [centerLetter, ...outerLetters];
+
+    // --- El resto del código usa estas variables dinámicas ---
     
-    let selectedTiles = [];
-    let matchedTiles = 0;
+    const hive = document.querySelector('.hive');
+    const submitButton = document.getElementById('submit-word');
+    const foundWordsList = document.getElementById('found-words-list');
+    const scoreDisplay = document.getElementById('score');
+    const messageArea = document.createElement('div');
+    messageArea.classList.add('message-area');
+    hive.after(messageArea);
 
-    function shuffleTiles() {
-        tiles.sort(() => 0.5 - Math.random());
-    }
+    const shuffleButton = document.getElementById('shuffle-button');
+    const deleteButton = document.getElementById('delete-button');
+    let currentWord = '';
 
-    // 3. GENERAR LA CUADRÍCULA a partir de los objetos
-    function createGrid() {
-        grid.innerHTML = '';
-        tiles.forEach(tileInfo => {
-            const tileElement = document.createElement('div');
-            tileElement.classList.add('tile');
-            tileElement.dataset.id = tileInfo.id;
-            
-            const shapeElement = document.createElement('div');
-            shapeElement.classList.add('shape', tileInfo.shape);
-            
-            const textureElement = document.createElement('div');
-            textureElement.classList.add('texture', tileInfo.texture);
-            
-            // Usar variable CSS para el color
-            textureElement.style.setProperty('--tile-color', tileInfo.color);
-            
-            shapeElement.appendChild(textureElement);
-            tileElement.appendChild(shapeElement);
+    let score = 0;
+    const foundWords = new Set();
 
-            tileElement.addEventListener('click', () => handleTileClick(tileElement, tileInfo));
-            grid.appendChild(tileElement);
+    function createHexagons() {
+        hive.innerHTML = '';
+        const centerHex = document.createElement('div');
+        centerHex.classList.add('hexagon', 'center');
+        centerHex.textContent = centerLetter;
+        centerHex.addEventListener('click', () => addLetter(centerLetter));
+        hive.appendChild(centerHex);
+        
+        outerLetters.forEach(letter => {
+            const outerHex = document.createElement('div');
+            outerHex.classList.add('hexagon');
+            outerHex.textContent = letter;
+            outerHex.addEventListener('click', () => addLetter(letter));
+            hive.appendChild(outerHex);
         });
     }
     
-    // 4. MANEJAR CLICS Y LÓGICA DE EMPAREJAMIENTO
-    function handleTileClick(tileElement, tileInfo) {
-        if (tileElement.classList.contains('matched') || selectedTiles.some(t => t.id === tileInfo.id)) {
+    function addLetter(letter) {
+        currentWord += letter;
+        updateInputDisplay();
+    }
+    
+    function shuffleLetters() {
+        for (let i = outerLetters.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [outerLetters[i], outerLetters[j]] = [outerLetters[j], outerLetters[i]];
+        }
+        createHexagons();
+    }
+
+    function deleteLetter() {
+        currentWord = currentWord.slice(0, -1);
+        updateInputDisplay();
+    }
+
+
+    function updateInputDisplay() {
+        document.getElementById('current-word-display').textContent = currentWord;
+    }
+    
+    function checkWord() {
+        const word = currentWord.toUpperCase();
+        
+        if (word.length < 4) {
+            showMessage("Word must be at least 4 letters long.");
+            return;
+        }
+        if (!word.includes(centerLetter)) {
+            showMessage(`Word must include the center letter '${centerLetter}'.`);
+            return;
+        }
+        for (let letter of word) {
+            if (!allLetters.includes(letter)) {
+                showMessage("Word contains letters not in the puzzle.");
+                return;
+            }
+        }
+        if (foundWords.has(word)) {
+            showMessage("You have already found this word.");
+            return;
+        }
+        if (!validWords.includes(word)) {
+            showMessage("Not in our word list.");
             return;
         }
 
-        tileElement.classList.add('selected');
-        selectedTiles.push({element: tileElement, info: tileInfo});
-
-        if (selectedTiles.length === 2) {
-            checkMatch();
-        }
-    }
-
-    function checkMatch() {
-        const [first, second] = selectedTiles;
-
-        // Comparamos las fichas basándonos en la regla actual
-        if (first.info[currentRule] === second.info[currentRule]) {
-            // ¡Es un par!
-            first.element.classList.add('matched');
-            second.element.classList.add('matched');
-            matchedTiles += 2;
-            
-            // 5. DETECTAR VICTORIA
-            if (matchedTiles === tiles.length) {
-                message.textContent = "Congratulations! You cleared the board!";
-            }
-        } else {
-            // No es un par, deseleccionar tras un momento
-            setTimeout(() => {
-                first.element.classList.remove('selected');
-                second.element.classList.remove('selected');
-            }, 500);
-        }
+        foundWords.add(word);
+        const li = document.createElement('li');
+        li.textContent = word;
+        foundWordsList.appendChild(li);
         
-        selectedTiles = []; // Limpiar selección
+        score += (word.length > 4) ? word.length : 1;
+        scoreDisplay.textContent = `Score: ${score}`;
+        
+        currentWord = '';
+        updateInputDisplay();
+        showMessage("Good job!", "success");
     }
+    
+    function showMessage(msg, type = "error") {
+        messageArea.textContent = msg;
+        messageArea.className = `message-area ${type}`;
+        setTimeout(() => {
+            messageArea.textContent = '';
+            messageArea.className = 'message-area';
+        }, 2000);
+    }
+    
+    submitButton.addEventListener('click', checkWord);
+    shuffleButton.addEventListener('click', shuffleLetters);
+    deleteButton.addEventListener('click', deleteLetter);
 
-    // Iniciar el juego
-    shuffleTiles();
-    createGrid();
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            checkWord();
+        } else if (e.key === 'Backspace') {
+            deleteLetter();
+        } else if (allLetters.includes(e.key.toUpperCase())) {
+            addLetter(e.key.toUpperCase());
+        }
+    });
+
+    createHexagons();
 });
