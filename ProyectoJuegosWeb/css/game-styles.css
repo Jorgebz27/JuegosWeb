@@ -183,76 +183,77 @@ h1 {
     background-color: #e0c81a;
 }
 
-/* --- Estilos para el juego Strands --- */
-.strands-info {
-    text-align: center;
-    margin-bottom: 20px;
-}
-.theme-box {
-    background-color: #cce7f5;
-    color: #121212;
-    padding: 10px;
-    border-radius: 8px;
-    display: inline-block;
-}
-.theme-title {
-    font-size: 0.8rem;
-    font-weight: bold;
-}
-#theme-clue {
-    font-size: 1.2rem;
-    font-weight: bold;
-    margin: 5px 0 0 0;
-}
-#progress-counter {
-    margin-top: 15px;
-}
-
-#strands-grid {
-    display: grid;
-    /* Las columnas se definirán con JS para que sea flexible */
-    gap: 5px;
-    margin-bottom: 20px;
-    user-select: none; /* Evita seleccionar el texto */
-}
-
-.letter-cell {
-    aspect-ratio: 1 / 1;
+/* --- Estilos para el juego de Sudoku --- */
+.sudoku-controls {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 1.5rem;
-    font-weight: bold;
-    border: 1px solid #3a3a3c;
-    border-radius: 50%;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+#difficulty-selector, #new-game-button {
+    padding: 8px 12px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #555;
+    background-color: #333;
+    color: #fff;
+}
+#new-game-button {
     cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-/* Estado de la letra al ser seleccionada */
-.letter-cell.selected {
-    background-color: #5a5a5c;
-    color: #ffffff;
-}
-
-/* Estado de la letra cuando es parte de una palabra encontrada */
-.letter-cell.found {
-    background-color: #3498db; /* Azul */
-    color: #ffffff;
-    border-color: #3498db;
-}
-
-/* Estado de la letra cuando se usa una pista */
-.letter-cell.hint {
-    background-color: #f1c40f; /* Amarillo */
-    color: #121212;
-}
-
-#current-word-display {
-    min-height: 30px;
-    font-size: 1.5rem;
-    text-align: center;
     font-weight: bold;
-    letter-spacing: 2px;
-    margin-bottom: 15px;
+}
+
+#sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    border: 3px solid #f0f0f0;
+    border-radius: 5px;
+    background-color: #333; /* Color de fondo para las líneas */
+    gap: 1px; /* Espacio para las líneas finas */
+}
+
+.sudoku-cell {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    border: none;
+    background-color: #1a1a1a;
+    color: #f0f0f0;
+    padding: 0; /* Quitar padding por defecto del input */
+}
+
+/* Bordes más gruesos para las cajas 3x3 */
+.sudoku-cell:nth-child(3n) { border-right: 2px solid #555; }
+.sudoku-cell:nth-child(9n) { border-right: none; }
+.sudoku-cell:nth-child(n+19):nth-child(-n+27),
+.sudoku-cell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 2px solid #555;
+}
+
+/* Estilo para las celdas dadas por el juego */
+.given-cell {
+    background-color: #2c2c2c;
+    color: #3498db; /* Color azul para los números fijos */
+}
+
+/* Estilo para las celdas que llena el usuario */
+.user-cell {
+    color: #f1c40f; /* Color amarillo para los números del usuario */
+}
+.user-cell:focus {
+    outline: 2px solid var(--accent);
+}
+
+#game-status {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-top: 20px;
+    min-height: 30px;
 }
