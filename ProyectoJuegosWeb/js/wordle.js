@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const board = document.getElementById('game-board');
     const messageArea = document.getElementById('message-area');
+    const hiddenInput = document.getElementById('hidden-input');
 
     // English word list
     const words = [
@@ -20,34 +21,50 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentTile = 0;
     const maxRows = 6;
     const wordLength = 5;
+    let isGameOver = false;
 
-    // Create the game grid
+    // Crear la cuadrícula
     for (let i = 0; i < maxRows * wordLength; i++) {
         let tile = document.createElement('div');
         tile.classList.add('tile');
         board.appendChild(tile);
     }
-
     const tiles = Array.from(document.querySelectorAll('.tile'));
 
-    // Handle keyboard input
-    document.addEventListener('keydown', handleKeyPress);
-
-    function handleKeyPress(e) {
-        if (e.key === 'Enter') {
-            if (currentTile % wordLength === 0 && currentTile > currentRow * wordLength) {
-                checkWord();
-            }
-        } else if (e.key === 'Backspace') {
-            if (currentTile > currentRow * wordLength) {
-                currentTile--;
-                tiles[currentTile].textContent = '';
-            }
-        } else if (e.key.match(/^[a-z]$/i) && currentTile < (currentRow + 1) * wordLength) {
-            tiles[currentTile].textContent = e.key.toUpperCase();
-            currentTile++;
+    // 2. AL TOCAR EL TABLERO, SE ENFOCA EL INPUT Y APARECE EL TECLADO
+    board.addEventListener('click', () => {
+        if (!isGameOver) {
+            hiddenInput.focus();
         }
-    }
+    });
+
+    // 3. CAPTURAR LO QUE SE ESCRIBE EN EL TECLADO NATIVO
+    hiddenInput.addEventListener('input', (e) => {
+        const value = e.target.value.toUpperCase();
+        if (isGameOver || value === '' || !/^[A-Z]$/.test(value)) {
+            hiddenInput.value = ''; // Limpiar si no es una letra
+            return;
+        }
+
+        if (currentTile < (currentRow + 1) * wordLength) {
+            tiles[currentTile].textContent = value;
+            currentTile++;
+            updateCurrentTileIndicator();
+        }
+        hiddenInput.value = ''; // Limpiar el input para la siguiente letra
+    });
+
+    // 4. MANEJAR LA TECLA DE BORRAR (BACKSPACE)
+    hiddenInput.addEventListener('keydown', (e) => {
+        if (isGameOver) return;
+        if (e.key === 'Backspace' && currentTile > currentRow * wordLength) {
+            currentTile--;
+            tiles[currentTile].textContent = '';
+            updateCurrentTileIndicator();
+        } else if (e.key === 'Enter' && currentTile > 0 && currentTile % wordLength === 0) {
+            checkWord();
+        }
+    });
 
     function checkWord() {
         const guess = [];
@@ -57,34 +74,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const guessString = guess.join('');
 
-        // Color the tiles
-        for (let i = 0; i < wordLength; i++) {
+        guessString.split('').forEach((letter, i) => {
             const tile = tiles[startIndex + i];
-            const letter = guessString[i];
             setTimeout(() => {
-                if (letter === solution[i]) {
-                    tile.classList.add('correct');
-                } else if (solution.includes(letter)) {
-                    tile.classList.add('present');
-                } else {
-                    tile.classList.add('absent');
-                }
+                if (letter === solution[i]) tile.classList.add('correct');
+                else if (solution.includes(letter)) tile.classList.add('present');
+                else tile.classList.add('absent');
             }, i * 250);
-        }
+        });
 
         if (guessString === solution) {
             setTimeout(() => {
                 messageArea.textContent = 'You won! 🥳';
-                document.removeEventListener('keydown', handleKeyPress);
+                isGameOver = true;
+                hiddenInput.blur(); // Ocultar el teclado al ganar
+                updateCurrentTileIndicator();
             }, wordLength * 250);
         } else {
             currentRow++;
             if (currentRow >= maxRows) {
                 setTimeout(() => {
                     messageArea.textContent = `You lost. The word was: ${solution}`;
-                    document.removeEventListener('keydown', handleKeyPress);
+                    isGameOver = true;
+                    hiddenInput.blur(); // Ocultar el teclado al perder
+                    updateCurrentTileIndicator();
                 }, wordLength * 250);
+            } else {
+                setTimeout(updateCurrentTileIndicator, wordLength * 250);
             }
         }
     }
+    
+    function updateCurrentTileIndicator() {
+        tiles.forEach(tile => tile.classList.remove('current'));
+        if (!isGameOver && currentTile < maxRows * wordLength) {
+            tiles[currentTile].classList.add('current');
+        }
+    }
+
+    // Iniciar el juego
+    updateCurrentTileIndicator();
 });

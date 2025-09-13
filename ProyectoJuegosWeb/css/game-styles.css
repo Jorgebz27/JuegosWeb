@@ -333,3 +333,21 @@ h1 {
 .user-cell:focus {
     outline: 2px solid var(--accent);
 }
+
+/* --- Estilo para el Input Invisible --- */
+#hidden-input {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    border: none;
+    caret-color: transparent; /* Oculta el cursor de texto parpadeante */
+}
+
+/* Indicador para la casilla actual (lo mantenemos) */
+.tile.current {
+    border-color: #818384;
+    transform: scale(1.05);
+}
